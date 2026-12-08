@@ -43,7 +43,7 @@ private:
 	void RemoveSourcesWithoutSliders();
 	void requestAutoWidth();
 	void scheduleAutoWidth();
-	int lastAutoWidth = 0;
+	int lastNeeded = 0;
 	QPropertyAnimation *autoWidthAnimation = nullptr;
 	QTimer *autoWidthTimer = nullptr;
 	bool autoWidthPending = false;

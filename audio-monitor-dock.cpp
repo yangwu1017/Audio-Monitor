@@ -801,11 +801,12 @@ void AudioMonitorDock::requestAutoWidth()
 	// 下限 200：全部取消显示时不要缩成一条缝
 	needed = qBound(200, needed, maxWidth);
 
+	// 只有"内容所需宽度"变化时才调整；由此手动拖动不会被覆盖，
+	// 而增加/减少轨道或勾选导致目标变化时会自动展开或收回
 	const int current = dockWidget->width();
-	if (qAbs(current - needed) <= 8)
+	if (needed == lastNeeded && current != needed)
 		return;
-
-	lastAutoWidth = needed;
+	lastNeeded = needed;
 
 	if (dockWidget->isFloating()) {
 		if (autoWidthAnimation)
