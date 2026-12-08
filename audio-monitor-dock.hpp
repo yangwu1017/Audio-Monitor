@@ -38,6 +38,10 @@ private:
 	bool showSliderNames;
 	void ConfigClicked();
 	void RemoveSourcesWithoutSliders();
+	void requestAutoWidth();
+	void scheduleAutoWidth();
+	int lastAutoWidth = 0;
+	bool autoWidthPending = false;
 private slots:
 	void MeterOutputChanged();
 	void OutputSliderChanged();
@@ -68,3 +72,4 @@ public:
 protected:
 	virtual void resizeEvent(QResizeEvent *event) override;
 };
+//（注：内容由AI生成）

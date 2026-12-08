@@ -5,6 +5,8 @@
 #include <QMenu>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QScrollBar>
+#include <QTimer>
 #include <QStackedWidget>
 
 #include "audio-output-control.hpp"
@@ -114,6 +116,10 @@ AudioMonitorDock::AudioMonitorDock(QWidget *parent) : QStackedWidget(parent)
 
 	dockWidgetContents->setLayout(mainLayout);
 	scrollArea->setWidget(dockWidgetContents);
+
+	connect(scrollArea->horizontalScrollBar(), &QScrollBar::rangeChanged, this,
+		[this](int, int) { scheduleAutoWidth(); });
+	QTimer::singleShot(0, this, [this]() { scheduleAutoWidth(); });
 }
 
 AudioMonitorDock::~AudioMonitorDock()
@@ -310,6 +316,7 @@ void AudioMonitorDock::addAudioControl(obs_source_t *source, int column, obs_sou
 	mainLayout->addWidget(audioControl, 1, column);
 	if (filter)
 		addFilter(column, filter);
+	scheduleAutoWidth();
 }
 
 void AudioMonitorDock::OBSFilterAdd(void *data, calldata_t *call_data)
@@ -674,6 +681,7 @@ void AudioMonitorDock::OutputSliderChanged()
 			}
 		}
 	}
+	scheduleAutoWidth();
 }
 
 void AudioMonitorDock::SliderNamesChanged()
@@ -763,6 +771,44 @@ bool AudioMonitorDock::OBSAddAudioSource(void *data, obs_source_t *source)
 	return true;
 }
 
+void AudioMonitorDock::scheduleAutoWidth()
+{
+	if (autoWidthPending)
+		return;
+	autoWidthPending = true;
+	QTimer::singleShot(200, this, [this]() {
+		autoWidthPending = false;
+		requestAutoWidth();
+	});
+}
+
+void AudioMonitorDock::requestAutoWidth()
+{
+	QDockWidget *dockWidget = qobject_cast<QDockWidget *>(parentWidget());
+	if (!dockWidget || !dockWidget->isVisible())
+		return;
+	int needed = mainLayout->sizeHint().width() + 24;
+	QWidget *top = dockWidget->parentWidget();
+	const int maxWidth = top ? qMax(240, top->width() - 40) : needed;
+	needed = qMin(needed, maxWidth);
+	const int current = dockWidget->width();
+	const bool untouched = lastAutoWidth == 0 || qAbs(current - lastAutoWidth) <= 12;
+
+	if (current < needed - 4) {
+		lastAutoWidth = needed;
+	} else if (untouched && current > needed + 12) {
+		lastAutoWidth = needed;
+	} else {
+		return;
+	}
+
+	QMainWindow *mainWindow = qobject_cast<QMainWindow *>(top);
+	if (mainWindow && !dockWidget->isFloating())
+		mainWindow->resizeDocks({dockWidget}, {lastAutoWidth}, Qt::Horizontal);
+	else
+		dockWidget->resize(lastAutoWidth, dockWidget->height());
+}
+
 void AudioMonitorDock::RemoveSourcesWithoutSliders()
 {
 	const int columns = mainLayout->columnCount();
@@ -779,6 +825,7 @@ void AudioMonitorDock::RemoveSourcesWithoutSliders()
 			moveAudioControl(column, column - removed);
 		}
 	}
+	scheduleAutoWidth();
 }
 
 void AudioMonitorDock::OnlyActiveChanged()
@@ -868,3 +915,4 @@ void HScrollArea::resizeEvent(QResizeEvent *event)
 
 	QScrollArea::resizeEvent(event);
 }
+//（注：内容由AI生成）
