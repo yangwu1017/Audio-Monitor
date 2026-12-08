@@ -1,6 +1,7 @@
 #pragma once
 #include <QDockWidget>
 
+class QTimer;
 class QPropertyAnimation;
 #include <QHBoxLayout>
 #include <QScrollArea>
@@ -44,6 +45,7 @@ private:
 	void scheduleAutoWidth();
 	int lastAutoWidth = 0;
 	QPropertyAnimation *autoWidthAnimation = nullptr;
+	QTimer *autoWidthTimer = nullptr;
 	bool autoWidthPending = false;
 private slots:
 	void MeterOutputChanged();

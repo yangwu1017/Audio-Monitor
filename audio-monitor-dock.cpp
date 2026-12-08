@@ -120,6 +120,12 @@ AudioMonitorDock::AudioMonitorDock(QWidget *parent) : QStackedWidget(parent)
 
 	connect(scrollArea->horizontalScrollBar(), &QScrollBar::rangeChanged, this,
 		[this](int, int) { scheduleAutoWidth(); });
+	// 内容变窄时滚动条可能没有任何变化，用低频检查兜住“收窄”方向
+	autoWidthTimer = new QTimer(this);
+	autoWidthTimer->setInterval(500);
+	connect(autoWidthTimer, &QTimer::timeout, this, [this]() { requestAutoWidth(); });
+	autoWidthTimer->start();
+
 	QTimer::singleShot(0, this, [this]() { scheduleAutoWidth(); });
 }
 
@@ -795,8 +801,8 @@ void AudioMonitorDock::requestAutoWidth()
 	needed = qMin(needed, maxWidth);
 
 	const int current = dockWidget->width();
-	// 用户手动拖宽过就不再干预（仅继续按内容撑开）
-	if (lastAutoWidth > 0 && current > lastAutoWidth + 2 && current > needed)
+	// 当前宽度若与上次自动目标不符，说明用户手动拖过，不再干预
+	if (lastAutoWidth > 0 && qAbs(current - lastAutoWidth) > 2)
 		return;
 	if (qAbs(current - needed) <= 8)
 		return;
