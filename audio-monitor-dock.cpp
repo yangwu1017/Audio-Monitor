@@ -7,6 +7,7 @@
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QTimer>
+#include <QPropertyAnimation>
 #include <QStackedWidget>
 
 #include "audio-output-control.hpp"
@@ -296,6 +297,7 @@ void AudioMonitorDock::addAudioControl(obs_source_t *source, int column, obs_sou
 	QFont font = nameLabel->font();
 	font.setPointSize(font.pointSize() - 1);
 	nameLabel->setWordWrap(true);
+	nameLabel->setMaximumWidth(96);
 
 	nameLabel->setText(sourceName);
 	nameLabel->setFont(font);
@@ -787,26 +789,35 @@ void AudioMonitorDock::requestAutoWidth()
 	QDockWidget *dockWidget = qobject_cast<QDockWidget *>(parentWidget());
 	if (!dockWidget || !dockWidget->isVisible())
 		return;
+
 	int needed = mainLayout->sizeHint().width() + 24;
 	QWidget *top = dockWidget->parentWidget();
 	const int maxWidth = top ? qMax(240, top->width() - 40) : needed;
 	needed = qMin(needed, maxWidth);
+
 	const int current = dockWidget->width();
-	const bool untouched = lastAutoWidth == 0 || qAbs(current - lastAutoWidth) <= 12;
-
-	if (current < needed - 4) {
-		lastAutoWidth = needed;
-	} else if (untouched && current > needed + 12) {
-		lastAutoWidth = needed;
-	} else {
+	// 用户手动拖宽过就不再干预（仅继续按内容撑开）
+	if (lastAutoWidth > 0 && current > lastAutoWidth + 2 && current > needed)
 		return;
-	}
+	if (qAbs(current - needed) <= 8)
+		return;
 
-	QMainWindow *mainWindow = qobject_cast<QMainWindow *>(top);
-	if (mainWindow && !dockWidget->isFloating())
-		mainWindow->resizeDocks({dockWidget}, {lastAutoWidth}, Qt::Horizontal);
-	else
-		dockWidget->resize(lastAutoWidth, dockWidget->height());
+	lastAutoWidth = needed;
+
+	if (dockWidget->isFloating()) {
+		if (autoWidthAnimation)
+			delete autoWidthAnimation;
+		autoWidthAnimation = new QPropertyAnimation(dockWidget, "size", this);
+		autoWidthAnimation->setDuration(180);
+		autoWidthAnimation->setEasingCurve(QEasingCurve::OutCubic);
+		autoWidthAnimation->setStartValue(dockWidget->size());
+		autoWidthAnimation->setEndValue(QSize(needed, dockWidget->height()));
+		autoWidthAnimation->start();
+	} else {
+		QMainWindow *mainWindow = qobject_cast<QMainWindow *>(top);
+		if (mainWindow)
+			mainWindow->resizeDocks({dockWidget}, {needed}, Qt::Horizontal);
+	}
 }
 
 void AudioMonitorDock::RemoveSourcesWithoutSliders()
@@ -883,6 +894,7 @@ void AudioMonitorDock::addOutputTrack(int i, obs_data_t *obs_data)
 	QFont font = nameLabel->font();
 	font.setPointSize(font.pointSize() - 1);
 	nameLabel->setWordWrap(true);
+	nameLabel->setMaximumWidth(96);
 
 	nameLabel->setText(GetTrackName(i));
 	nameLabel->setFont(font);

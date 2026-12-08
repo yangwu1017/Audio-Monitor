@@ -170,6 +170,7 @@ void AudioControl::ShowSliderNames(bool show)
 				QFont font = nameLabel->font();
 				font.setPointSize(font.pointSize() - 1);
 				nameLabel->setWordWrap(true);
+				nameLabel->setMaximumWidth(96);
 
 				nameLabel->setText(name);
 				nameLabel->setFont(font);
@@ -249,6 +250,7 @@ void AudioControl::ShowOutputSlider(bool output)
 		if (obs_get_version() >= MAKE_SEMANTIC_VERSION(32, 1, 0)) {
 			auto mute = new QPushButton();
 			mute->setCheckable(true);
+		mute->setObjectName(QStringLiteral("skinMuteButton"));
 			mute->setEnabled(!lock);
 			mute->setChecked(obs_source_muted(s));
 			if (mute->isChecked()) {
@@ -603,6 +605,7 @@ void AudioControl::addFilterColumn(int column, obs_source_t *filter)
 	if (obs_get_version() >= MAKE_SEMANTIC_VERSION(32, 1, 0)) {
 		auto mute = new QPushButton();
 		mute->setCheckable(true);
+		mute->setObjectName(QStringLiteral("skinMuteButton"));
 		mute->setEnabled(!lock);
 		mute->setChecked(!obs_source_enabled(filter));
 		if (mute->isChecked()) {
@@ -690,3 +693,4 @@ void AudioControl::SliderChanged(int vol)
 	obs_source_update(f, nullptr);
 	obs_source_release(f);
 }
+//（注：内容由AI生成）

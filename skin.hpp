@@ -85,6 +85,26 @@ QPushButton:checked {
 	color: #12281c;
 }
 
+QPushButton#skinMuteButton {
+	background: #2a2a33;
+	border: 1px solid #3a3a46;
+	border-radius: 6px;
+	padding: 2px 4px;
+}
+
+QPushButton#skinMuteButton:hover {
+	background: #33333d;
+}
+
+QPushButton#skinMuteButton:checked {
+	background: #b8453f;
+	border-color: #b8453f;
+}
+
+QPushButton#skinMuteButton:checked:hover {
+	background: #c9534d;
+}
+
 QScrollArea {
 	background: #202027;
 	border: none;
@@ -136,3 +156,4 @@ QMenu::separator {
 }
 )QSS");
 }
+//（注：内容由AI生成）
