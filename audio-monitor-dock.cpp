@@ -795,15 +795,13 @@ void AudioMonitorDock::requestAutoWidth()
 	if (!dockWidget || !dockWidget->isVisible())
 		return;
 
-	int needed = mainLayout->sizeHint().width() + 24;
+	int needed = qMax(mainLayout->sizeHint().width(), mainLayout->minimumSize().width()) + 24;
 	QWidget *top = dockWidget->parentWidget();
-	const int maxWidth = top ? qMax(240, top->width() - 40) : needed;
-	needed = qMin(needed, maxWidth);
+	const int maxWidth = top ? qMax(280, top->width() - 40) : needed;
+	// 下限 200：全部取消显示时不要缩成一条缝
+	needed = qBound(200, needed, maxWidth);
 
 	const int current = dockWidget->width();
-	// 当前宽度若与上次自动目标不符，说明用户手动拖过，不再干预
-	if (lastAutoWidth > 0 && qAbs(current - lastAutoWidth) > 2)
-		return;
 	if (qAbs(current - needed) <= 8)
 		return;
 
