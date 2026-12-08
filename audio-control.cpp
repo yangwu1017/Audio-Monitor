@@ -27,7 +27,8 @@ AudioControl::AudioControl(OBSWeakSource source_) : source(std::move(source_)), 
 	volMeter->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
 
 	mainLayout = new QGridLayout;
-	mainLayout->setAlignment(Qt::AlignHCenter | Qt::AlignTop);
+	mainLayout->setAlignment(Qt::AlignHCenter);
+	mainLayout->setRowStretch(0, 1);
 	mainLayout->setContentsMargins(0, 0, 0, 0);
 	mainLayout->setSpacing(2);
 	mainLayout->addWidget(volMeter, 0, 0, -1, 1);

@@ -59,7 +59,8 @@ AudioOutputControl::AudioOutputControl(int track, obs_data_t *settings) : track(
 	volMeter->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
 
 	mainLayout = new QGridLayout;
-	mainLayout->setAlignment(Qt::AlignHCenter | Qt::AlignTop);
+	mainLayout->setAlignment(Qt::AlignHCenter);
+	mainLayout->setRowStretch(0, 1);
 	mainLayout->setContentsMargins(0, 0, 0, 0);
 	mainLayout->setSpacing(2);
 	mainLayout->addWidget(volMeter, 0, 0, -1, 1, Qt::AlignHCenter);
@@ -474,3 +475,4 @@ void AudioOutputControl::Reset()
 		audio_monitor_start(d.value());
 	}
 }
+//（注：内容由AI生成）

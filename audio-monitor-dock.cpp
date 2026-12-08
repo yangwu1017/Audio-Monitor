@@ -33,7 +33,7 @@ AudioMonitorDock::AudioMonitorDock(QWidget *parent) : QStackedWidget(parent)
 {
 	resetHotkey = obs_hotkey_register_frontend("AudioMonitor.Reset", obs_module_text("AudioMonitorReset"), ResetHotkey, this);
 	mainLayout = new QGridLayout;
-	mainLayout->setAlignment(Qt::AlignTop | Qt::AlignLeft);
+	mainLayout->setAlignment(Qt::AlignLeft);
 	mainLayout->setRowStretch(1, 1);
 	mainLayout->setContentsMargins(8, 8, 8, 8);
 	mainLayout->setSpacing(10);
