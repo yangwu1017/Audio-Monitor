@@ -296,8 +296,7 @@ void AudioMonitorDock::addAudioControl(obs_source_t *source, int column, obs_sou
 	auto *nameLabel = new QLabel();
 	QFont font = nameLabel->font();
 	font.setPointSize(font.pointSize() - 1);
-	nameLabel->setWordWrap(true);
-	nameLabel->setMaximumWidth(96);
+	nameLabel->setWordWrap(false);
 
 	nameLabel->setText(sourceName);
 	nameLabel->setFont(font);
@@ -893,8 +892,7 @@ void AudioMonitorDock::addOutputTrack(int i, obs_data_t *obs_data)
 	auto *nameLabel = new QLabel();
 	QFont font = nameLabel->font();
 	font.setPointSize(font.pointSize() - 1);
-	nameLabel->setWordWrap(true);
-	nameLabel->setMaximumWidth(96);
+	nameLabel->setWordWrap(false);
 
 	nameLabel->setText(GetTrackName(i));
 	nameLabel->setFont(font);

@@ -169,7 +169,7 @@ void AudioControl::ShowSliderNames(bool show)
 				auto *nameLabel = new QLabel();
 				QFont font = nameLabel->font();
 				font.setPointSize(font.pointSize() - 1);
-				nameLabel->setWordWrap(true);
+				nameLabel->setWordWrap(false);
 
 				nameLabel->setText(name);
 				nameLabel->setFont(font);
@@ -293,7 +293,7 @@ void AudioControl::ShowOutputSlider(bool output)
 			auto *nameLabel = new QLabel();
 			QFont font = nameLabel->font();
 			font.setPointSize(font.pointSize() - 1);
-			nameLabel->setWordWrap(true);
+			nameLabel->setWordWrap(false);
 
 			nameLabel->setText(QT_UTF8(obs_module_text("OutputShort")));
 			nameLabel->setFont(font);
@@ -644,7 +644,7 @@ void AudioControl::addFilterColumn(int column, obs_source_t *filter)
 		auto *nameLabel = new QLabel();
 		QFont font = nameLabel->font();
 		font.setPointSize(font.pointSize() - 1);
-		nameLabel->setWordWrap(true);
+		nameLabel->setWordWrap(false);
 
 		nameLabel->setText(filterName);
 		nameLabel->setFont(font);
